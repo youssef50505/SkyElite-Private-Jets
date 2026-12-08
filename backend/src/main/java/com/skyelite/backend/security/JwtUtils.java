@@ -50,17 +50,20 @@ public class JwtUtils {
     }
 
     public boolean validateJwtToken(String authToken) {
+        if (authToken == null || authToken.isBlank()) {
+            return false;
+        }
         try {
             Jwts.parser().verifyWith(key()).build().parse(authToken);
             return true;
-        } catch (MalformedJwtException e) {
-            log.error("Invalid JWT token: {}", e.getMessage());
         } catch (ExpiredJwtException e) {
-            log.error("JWT token is expired: {}", e.getMessage());
+            log.warn("JWT token is expired: {}", e.getMessage());
         } catch (UnsupportedJwtException e) {
-            log.error("JWT token is unsupported: {}", e.getMessage());
-        } catch (IllegalArgumentException e) {
-            log.error("JWT claims string is empty: {}", e.getMessage());
+            log.warn("JWT token is unsupported: {}", e.getMessage());
+        } catch (JwtException | IllegalArgumentException e) {
+            // Covers a bad signature, a malformed token and an empty claim set:
+            // every one of them means "not authenticated", never a server error.
+            log.warn("Rejected JWT token: {}", e.getMessage());
         }
 
         return false;

@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -34,7 +35,7 @@ export class AgentPortal implements OnInit {
   }
 
   fetchClients() {
-    this.http.get<any[]>('http://localhost:8080/api/v1/agent/clients').subscribe({
+    this.http.get<any[]>(`${environment.apiBaseUrl}/agent/clients`).subscribe({
       next: (data) => {
         this.clients = data;
       },

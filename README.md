@@ -4,7 +4,77 @@ A charter-booking platform for a private jet operator: a Spring Boot API, an Ang
 
 ![Login screen of the portal, built from this repository](docs/screenshots/login.png)
 
+[![Backend CI](https://github.com/youssef50505/SkyElite-Private-Jets/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/youssef50505/SkyElite-Private-Jets/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/youssef50505/SkyElite-Private-Jets/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/youssef50505/SkyElite-Private-Jets/actions/workflows/frontend-ci.yml)
+
+## Run and deploy (production)
+
+Everything in this section was run on 2026-12-08 against this commit; the numbers and responses quoted are from that run. The machine had JDK 21 (Temurin 21.0.13.1), Maven 3.9.9 and Node 22.23.5.
+
+**Backend.** Build, test and run:
+
+```bash
+cd backend
+mvn -B verify                     # 13 tests, then the jar
+java -jar target/backend-1.0.0-SNAPSHOT.jar
+```
+
+Artifact: `target/backend-1.0.0-SNAPSHOT.jar`, 65.7 MB, an executable Spring Boot fat jar. `mvn -B verify` takes about 24 s on one vCPU.
+
+Without PostgreSQL, run it on the in-memory H2 profile to prove the wiring:
+
+```bash
+JWT_SECRET=$(openssl rand -base64 32) SPRING_PROFILES_ACTIVE=prod,h2 \
+  java -jar target/backend-1.0.0-SNAPSHOT.jar --server.port=18085
+
+curl -fsS http://127.0.0.1:18085/actuator/health
+# {"groups":["liveness","readiness"],"status":"UP"}
+
+curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18085/api/v1/bookings/me
+# 401, with an RFC 7807 problem document
+
+curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"firstName":"A","lastName":"B","email":"proof@skyelite.test","password":"secret123","role":"PASSENGER"}' \
+  http://127.0.0.1:18085/api/v1/auth/register
+# 201 with a signed JWT
+```
+
+`/actuator/health` (with `liveness` and `readiness` groups) is the endpoint for a load balancer or container healthcheck. SIGTERM drains in-flight requests (`server.shutdown=graceful`, 20 s).
+
+**Frontend.** Build the portal:
+
+```bash
+cd frontend
+npm ci
+npm run build -- --configuration production   # 570 kB initial, 149 kB transferred
+npx ng test --watch=false                     # 13 files, 24 tests
+```
+
+The production build reads its API base URL from `src/environments/environment.prod.ts`, which is `/api/v1` (same origin). The web server proxies `/api` to the backend, so no host is hardcoded in the bundle.
+
+**Whole stack.** `docker-compose.yml` starts PostgreSQL, the API and the portal:
+
+```bash
+cp .env.example .env    # set JWT_SECRET and DB_PASSWORD
+docker compose up --build
+# portal on http://localhost:4200, API on http://localhost:8080
+```
+
+Docker is not installed on the machine where this section was verified, so the compose path was not executed there; the jar and `npm` paths above were.
+
+**Configuration.** Every value comes from the environment; `.env.example` lists the names:
+
+| Variable | Used by | Meaning |
+| --- | --- | --- |
+| `JWT_SECRET` | backend | base64-encoded 256-bit key that signs the JWTs; there is no default and the app will not start without it |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | backend | PostgreSQL connection |
+| `JPA_DDL_AUTO` | backend | `update` in development, `validate` under the `prod` profile |
+| `CORS_ALLOWED_ORIGINS` | backend | comma-separated browser origins allowed to call the API |
+| `JWT_EXPIRATION_MS` | backend | token lifetime, 24 h by default |
+| `AVIATIONSTACK_API_KEY` | backend | optional live flight data; without it the feature degrades instead of failing |
+
 ## What the system does
+
 
 The API (`backend/src/main/java/com/skyelite/backend/`) is organised by layer — `controller`, `service` (+ `impl`), `repository`, `mapper`, `entity`, `dto`, `security` — and exposes:
 

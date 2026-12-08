@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -6,7 +7,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AgentService {
-  private apiUrl = 'http://localhost:8080/api/v1/agent';
+  private apiUrl = `${environment.apiBaseUrl}/agent`;
 
   constructor(private http: HttpClient) {}
 

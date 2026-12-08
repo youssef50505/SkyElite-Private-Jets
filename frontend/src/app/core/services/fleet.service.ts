@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -6,7 +7,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class FleetService {
-  private apiUrl = 'http://localhost:8080/api/v1/aircrafts';
+  private apiUrl = `${environment.apiBaseUrl}/aircrafts`;
 
   constructor(private http: HttpClient) {}
 
