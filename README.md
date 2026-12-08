@@ -15,11 +15,11 @@ Everything in this section was run on 2026-12-08 against this commit; the number
 
 ```bash
 cd backend
-mvn -B verify                     # 28 tests, then the jar
+./mvnw -B verify                  # 28 tests, then the jar
 java -jar target/backend-1.0.0-SNAPSHOT.jar
 ```
 
-Artifact: `target/backend-1.0.0-SNAPSHOT.jar`, 65.7 MB, an executable Spring Boot fat jar. `mvn -B verify` takes about 24 s on one vCPU.
+Artifact: `target/backend-1.0.0-SNAPSHOT.jar`, 65.7 MB, an executable Spring Boot fat jar. `./mvnw -B verify` takes about 24 s on one vCPU.
 
 Without PostgreSQL, run it on the in-memory H2 profile to prove the wiring:
 
@@ -123,7 +123,7 @@ start.bat    Windows helper that starts the backend and the portal
 
 ## Run it locally
 
-You need JDK 21, Node.js 20+ and a local PostgreSQL instance.
+You need JDK 21, Node.js 20+ and a local PostgreSQL instance. No system Maven is needed: the backend ships its own wrapper (`backend/mvnw`).
 
 **1. Database.** Create an empty database named `sAir` on `localhost:5432`. The schema is not in the
 repository: the API creates it with Hibernate (`spring.jpa.hibernate.ddl-auto=update`) the first time it
