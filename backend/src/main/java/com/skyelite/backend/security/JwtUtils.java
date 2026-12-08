@@ -6,6 +6,7 @@ import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 
 import org.springframework.stereotype.Component;
 
@@ -27,8 +28,11 @@ public class JwtUtils {
 
         UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
         
-        String authorities = authentication.getAuthorities().stream()
-                .map(auth -> auth.getAuthority())
+        // The account's own authorities, not the Authentication's: Spring Security adds its
+        // own authentication-factor authority (FACTOR_PASSWORD) to the Authentication, and that
+        // has no business being in a claim anyone may later read as a role.
+        String authorities = userPrincipal.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.joining(","));
 
         return Jwts.builder()
