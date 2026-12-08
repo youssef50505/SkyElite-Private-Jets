@@ -2,7 +2,8 @@ name: Backend CI
 
 on:
   push:
-    branches: [main]
+    # the repository's default branch is master
+    branches: [master, main]
   pull_request:
 
 permissions:
