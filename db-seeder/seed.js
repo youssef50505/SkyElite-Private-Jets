@@ -381,10 +381,10 @@ async function seed() {
       ]);
     }
 
-    console.log("✅ Seed complete! Successfully inserted 10+ records into all tables.");
+    console.log("Seed complete! Successfully inserted 10+ records into all tables.");
 
   } catch (error) {
-    console.error("❌ Seeding failed:", error);
+    console.error("Seeding failed:", error);
   } finally {
     await client.end();
   }
