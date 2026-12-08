@@ -1,14 +1,14 @@
 {
   "name": "db-seeder",
   "version": "1.0.0",
-  "description": "",
+  "description": "Resets the SkyElite PostgreSQL database and fills it with demo aircraft, flights, bookings and users",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Youssef Hassan",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "@faker-js/faker": "^10.5.0",
