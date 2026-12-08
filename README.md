@@ -184,6 +184,10 @@ The API has no automated tests: `backend/src/test` is empty, so nothing exercise
 - **Screens need the API.** The landing and home screens load their content from the API, so with the backend down they stay mostly empty. The screenshot above is the login screen, which renders on its own.
 - **No database migrations.** The schema comes from the JPA entities.
 
+## UI conventions
+
+- No emoji in the interface, ever. Icons are inline SVG with `aria-hidden="true"`, so they scale with their container and carry no font dependency.
+
 ## Author
 
 Youssef Hassan.
