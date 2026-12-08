@@ -15,7 +15,7 @@ Everything in this section was run on 2026-12-08 against this commit; the number
 
 ```bash
 cd backend
-mvn -B verify                     # 13 tests, then the jar
+mvn -B verify                     # 18 tests, then the jar
 java -jar target/backend-1.0.0-SNAPSHOT.jar
 ```
 
@@ -38,6 +38,8 @@ curl -s -X POST -H 'Content-Type: application/json' \
   http://127.0.0.1:18085/api/v1/auth/register
 # 201 with a signed JWT
 ```
+
+`role` may be left out or set to `PASSENGER`. Any other value is rejected with 400, because this endpoint only ever creates a passenger account: staff accounts (`ADMIN`, `OPERATIONS`, `AGENT`) are created by an administrator, not through public registration. A signed-in account that lacks the role an endpoint requires gets 403 with an RFC 7807 problem document.
 
 `/actuator/health` (with `liveness` and `readiness` groups) is the endpoint for a load balancer or container healthcheck. SIGTERM drains in-flight requests (`server.shutdown=graceful`, 20 s).
 

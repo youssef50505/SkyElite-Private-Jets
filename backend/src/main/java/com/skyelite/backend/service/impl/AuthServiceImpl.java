@@ -4,6 +4,7 @@ import com.skyelite.backend.dto.request.LoginRequest;
 import com.skyelite.backend.dto.request.RegisterRequest;
 import com.skyelite.backend.dto.response.JwtAuthenticationResponse;
 import com.skyelite.backend.entity.User;
+import com.skyelite.backend.entity.enums.Role;
 import com.skyelite.backend.repository.UserRepository;
 import com.skyelite.backend.security.JwtUtils;
 import com.skyelite.backend.security.UserDetailsImpl;
@@ -43,8 +44,14 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public JwtAuthenticationResponse register(RegisterRequest registerRequest) {
+        if (registerRequest.role() != null && registerRequest.role() != Role.PASSENGER) {
+            // The role arrives in the request body. Accepting anything else would let any
+            // caller mint an ADMIN token for themselves and reach every staff endpoint.
+            throw new IllegalArgumentException(
+                    "Public registration creates passenger accounts only. Staff accounts are created by an administrator.");
+        }
         if (userRepository.existsByEmail(registerRequest.email())) {
-            throw new IllegalArgumentException("Error: Email is already in use!");
+            throw new IllegalArgumentException("An account with this email already exists.");
         }
 
         User user = new User();
@@ -53,7 +60,7 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(registerRequest.email());
         user.setPasswordHash(passwordEncoder.encode(registerRequest.password()));
         user.setPhoneNumber(registerRequest.phoneNumber());
-        user.setRole(registerRequest.role());
+        user.setRole(Role.PASSENGER);
 
         userRepository.save(user);
 
