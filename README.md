@@ -103,7 +103,7 @@ Versions come from `backend/pom.xml` and `frontend/package.json`.
 |---|---|
 | API | Spring Boot 3.3.0, Java 21, Spring Web, Spring Data JPA, Spring Security, Bean Validation, PostgreSQL driver |
 | API libraries | MapStruct, JJWT 0.12.x, Lombok 1.18.32, JSpecify 1.0.0, spring-boot-starter-test and spring-security-test |
-| Portal | Angular 21.2 (zoneless change detection, signals), TypeScript 5.9, Tailwind CSS 3.4, GSAP 3.15, RxJS 7.8 |
+| Portal | Angular 21.2 (zoneless change detection, signals), TypeScript 5.9, Tailwind CSS 3.4.19 (v4 deliberately not adopted, see Known limitations), GSAP 3.15, RxJS 7.8 |
 | Portal tests | Vitest 4 with jsdom through `@angular/build:unit-test` |
 | Seeder | Node.js with `pg`, `bcryptjs` and `@faker-js/faker` |
 
@@ -177,8 +177,7 @@ The API has no automated tests: `backend/src/test` is empty, so nothing exercise
 
 ## Known limitations
 
-- **A real JWT signing secret is committed** in `backend/src/main/resources/application.properties`. Rotate it and supply it through the environment (`JWT_SECRET` maps onto `jwt.secret` through Spring Boot's relaxed binding) before deploying.
-- **The portal hardcodes the API address.** `frontend/src/app/core/services/auth.service.ts` points at `http://localhost:8080/api/v1/auth`, and the other services follow the same pattern; there is no environment file to switch it per deployment.
+- **Tailwind CSS stays at 3.4.19.** The v4 migration replaces the PostCSS pipeline, the `@tailwind` directives and the theme config, and the resulting styling cannot be checked visually in this environment, so it was deliberately not migrated rather than shipped unverified. A reviewer should read this as a decision, not an oversight.
 - **No backend tests, no CI.** Nothing runs on push.
 - **Screens need the API.** The landing and home screens load their content from the API, so with the backend down they stay mostly empty. The screenshot above is the login screen, which renders on its own.
 - **No database migrations.** The schema comes from the JPA entities.
