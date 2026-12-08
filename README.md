@@ -115,7 +115,7 @@ Versions come from `backend/pom.xml` and `frontend/package.json`.
 ```
 backend/     Spring Boot API (auth, fleet, flights, bookings, agent portal, analytics)
 frontend/    Angular portal: landing, home, auth, flight search, flight details, dashboards, fleet, agent portal, analytics
-db-seeder/   Node script that resets the sAir database and generates demo data
+db-seeder/   Node script that seeds the sAir database with demo data
 docs/        endpoint reference, design handoff, mockups, screenshots
 seed.bat     Windows helper that runs the seeder
 start.bat    Windows helper that starts seeder, backend and frontend
@@ -125,15 +125,9 @@ start.bat    Windows helper that starts seeder, backend and frontend
 
 You need JDK 21, Node.js 20+ and a local PostgreSQL instance.
 
-**1. Database and demo data.** The application expects a database named `sAir` on `localhost:5432`.
-
-```bash
-cd db-seeder
-npm install
-node seed.js
-```
-
-The seeder truncates and repopulates the tables and creates the four demo accounts below.
+**1. Database.** Create an empty database named `sAir` on `localhost:5432`. The schema is not in the
+repository: the API creates it with Hibernate (`spring.jpa.hibernate.ddl-auto=update`) the first time it
+starts, so the seeder in step 3 needs the API to have run once.
 
 **2. API.**
 
@@ -144,7 +138,18 @@ cd backend
 
 It listens on `http://localhost:8080`.
 
-**3. Portal.**
+**3. Demo data.** With the API started once (so the tables exist):
+
+```bash
+cd db-seeder
+npm install
+node seed.js
+```
+
+The seeder only inserts: it does not truncate or delete anything, so run it against a fresh database, and
+running it twice duplicates rows. It creates the four demo accounts below.
+
+**4. Portal.**
 
 ```bash
 cd frontend
