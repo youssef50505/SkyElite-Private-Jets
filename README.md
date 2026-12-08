@@ -24,6 +24,7 @@ Artifact: `target/backend-1.0.0-SNAPSHOT.jar`, 65.7 MB, an executable Spring Boo
 Without PostgreSQL, run it on the in-memory H2 profile to prove the wiring:
 
 ```bash
+cd backend
 JWT_SECRET=$(openssl rand -base64 32) SPRING_PROFILES_ACTIVE=prod,h2 \
   java -jar target/backend-1.0.0-SNAPSHOT.jar --server.port=18085
 
