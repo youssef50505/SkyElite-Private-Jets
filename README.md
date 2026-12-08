@@ -118,7 +118,7 @@ frontend/    Angular portal: landing, home, auth, flight search, flight details,
 db-seeder/   Node script that seeds the sAir database with demo data
 docs/        endpoint reference, design handoff, mockups, screenshots
 seed.bat     Windows helper that runs the seeder
-start.bat    Windows helper that starts seeder, backend and frontend
+start.bat    Windows helper that starts the backend and the portal
 ```
 
 ## Run it locally
@@ -157,7 +157,7 @@ npm ci
 npm start        # http://localhost:4200
 ```
 
-A production build is `npm run build`; the output lands in `frontend/dist/frontend/browser`. On Windows, `start.bat` runs all three steps.
+A production build is `npm run build`; the output lands in `frontend/dist/frontend/browser`. On Windows, `start.bat` starts the API and the portal (steps 2 and 4); `seed.bat` runs the seeder.
 
 ### Demo accounts
 
