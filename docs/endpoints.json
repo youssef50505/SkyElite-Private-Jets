@@ -119,12 +119,14 @@
         "description": "Create a new charter booking (Passenger only)",
         "request_body": {
           "flightId": "uuid",
-          "specialRequests": "Vegetarian catering",
-          "totalAmount": 25000.00
+          "cabinClass": "ECONOMY",
+          "specialRequests": "Vegetarian catering"
         },
         "response": {
           "id": "uuid",
           "bookingReference": "A8X2B91Z",
+          "cabinClass": "ECONOMY",
+          "totalAmount": 25000.00,
           "status": "PENDING_PAYMENT"
         }
       },

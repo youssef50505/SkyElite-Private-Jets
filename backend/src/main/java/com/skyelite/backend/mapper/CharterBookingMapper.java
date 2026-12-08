@@ -21,6 +21,8 @@ public interface CharterBookingMapper {
     @Mapping(target = "flight", ignore = true) // Handled in Service
     @Mapping(target = "agent", ignore = true)
     @Mapping(target = "bookingDate", ignore = true) // Handled in Service
+    @Mapping(target = "totalAmount", ignore = true) // the flight's fare, set in Service
+    @Mapping(target = "cabinClass", ignore = true) // normalised in Service
     @Mapping(target = "status", constant = "PENDING_PAYMENT")
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
